@@ -10,9 +10,7 @@ PERSONAS = [
     "Negligent Insider",
 ]
 
-# Synthetic training data — each row is:
-# [password_score, phishing_score, file_score,
-#  phishing_caught, phishing_missed, file_wrong]
+
 TRAINING_DATA = np.array([
     # Vault Master — high everything
     [95, 100, 100, 3, 0, 0],
@@ -40,7 +38,7 @@ TRAINING_DATA = np.array([
     [85, 20, 90, 1, 2, 0],
     [88, 15, 85, 0, 3, 1],
     [80, 10, 75, 0, 3, 0],
-    [95, 20, 80, 1, 2, 0],
+    [95, 20, 80, 1, 2, 0], 
 
     # Negligent Insider — ok elsewhere but terrible file handling
     [70, 75, 10, 2, 1, 4],
@@ -64,7 +62,6 @@ X_scaled = scaler.fit_transform(TRAINING_DATA)
 kmeans = KMeans(n_clusters=5, random_state=42, n_init=10)
 kmeans.fit(X_scaled)
 
-# Map each cluster to a persona by majority vote
 cluster_to_persona = {}
 for cluster_id in range(5):
     indices = [i for i, c in enumerate(kmeans.labels_) if c == cluster_id]

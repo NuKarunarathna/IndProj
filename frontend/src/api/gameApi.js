@@ -39,3 +39,16 @@ export const classifyPersona = (sessionId) =>
   api.post('/api/ml/classify', { session_id: sessionId })
 
 export const getMyTraining = () => api.get('/api/training/my-modules')
+
+// Playtest
+export const playtestLogin  = (code) =>
+  api.post('/api/playtest/login', { code })
+
+export const selectPersona  = (sessionId, persona) =>
+  api.post('/api/playtest/select-persona', { session_id: sessionId, persona })
+
+export const exportDataset  = () =>
+  api.get('/api/playtest/export-dataset', { responseType: 'blob' })
+
+export const playtestStatus = () =>
+  api.get('/api/playtest/status')

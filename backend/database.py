@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -14,3 +14,18 @@ def get_db():
         yield db
     finally:
         db.close()
+
+# ── Migration — adds playtest columns if they don't exist yet ─────────────────
+def run_migrations():
+    with engine.connect() as conn:
+        try:
+            conn.execute(text("ALTER TABLE game_sessions ADD COLUMN self_selected_persona TEXT DEFAULT NULL"))
+            conn.commit()
+        except:
+            pass
+
+        try:
+            conn.execute(text("ALTER TABLE game_sessions ADD COLUMN is_playtest INTEGER DEFAULT 0"))
+            conn.commit()
+        except:
+            pass

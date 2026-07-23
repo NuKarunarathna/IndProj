@@ -23,7 +23,6 @@ export default function Training() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    if (!token) { navigate('/'); return }
     getMyTraining()
       .then(res => setData(res.data))
       .catch(() => navigate('/dashboard'))

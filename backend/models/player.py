@@ -33,5 +33,11 @@ class GameSession(Base):
     persona             = Column(String, nullable=True)
     training_module = Column(String, nullable=True)
     overall_score       = Column(Float, default=0)
+    
+    # Playtest fields
+    self_selected_persona = Column(String, nullable=True)
+    is_playtest           = Column(Integer, default=0)
+
+    
 
     created_at          = Column(DateTime(timezone=True), server_default=func.now())
