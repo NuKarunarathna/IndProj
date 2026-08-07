@@ -16,19 +16,9 @@ router = APIRouter(prefix="/api/playtest", tags=["playtest"])
 class PlaytestLoginRequest(BaseModel):
     code: str
 
-class SelectPersonaRequest(BaseModel):
-    session_id: str
-    persona: str
 
-# ── Valid personas ────────────────────────────────────────────────────────────
 
-VALID_PERSONAS = [
-    "Vault Master",
-    "Cautious Novice",
-    "Careless Clicker",
-    "Social Engineering Victim",
-    "Negligent Insider",
-]
+
 
 # ── Access code — change this to whatever you want ───────────────────────────
 # Store in .env in production: os.getenv("PLAYTEST_CODE", "CIPHER2024")
@@ -64,8 +54,6 @@ def playtest_login(req: PlaytestLoginRequest, db: Session = Depends(get_db)):
     }
 
 
-@router.post("/select-persona")
-def select_persona(req: SelectPersonaRequest, db: Session = Depends(get_db)):
     """
     Saves the self-selected persona before the participant plays the games.
     This becomes the training label for the ML dataset.
@@ -100,7 +88,6 @@ def export_dataset(db: Session = Depends(get_db)):
     """
     sessions = db.query(GameSession).filter(
         GameSession.is_playtest == 1,
-        GameSession.self_selected_persona != None,
         GameSession.password_score != None,
         GameSession.phishing_score != None,
         GameSession.file_score != None,
@@ -116,7 +103,6 @@ def export_dataset(db: Session = Depends(get_db)):
     # Header row
     writer.writerow([
         "session_id",
-        "self_selected_persona",
         "password_score",
         "phishing_score",
         "file_score",
@@ -131,7 +117,6 @@ def export_dataset(db: Session = Depends(get_db)):
     for s in sessions:
         writer.writerow([
             s.session_id,
-            s.self_selected_persona,
             s.password_score,
             s.phishing_score,
             s.file_score,
@@ -165,7 +150,6 @@ def playtest_status(db: Session = Depends(get_db)):
 
     completed = db.query(GameSession).filter(
         GameSession.is_playtest == 1,
-        GameSession.self_selected_persona != None,
         GameSession.password_score != None,
         GameSession.phishing_score != None,
         GameSession.file_score != None,

@@ -29,6 +29,14 @@ class FileSubmitRequest(BaseModel):
     file_correct: int
     file_wrong: int
 
+# --- Scoring helper — converts any value to 0-10 scale ---
+
+def to_10(value: float, max_value: float) -> float:
+    """Converts a raw score to a 0-10 scale rounded to 1 decimal place."""
+    if max_value == 0:
+        return 0.0
+    return round(min(10.0, max(0.0, (value / max_value) * 10)), 1)
+
 # --- Routes ---
 
 @router.post("/start")
@@ -51,10 +59,16 @@ def submit_password(req: PasswordSubmitRequest, db: Session = Depends(get_db)):
     ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
-    session.password_score = req.password_score
+
+    # Convert password_score from 0-100 to 0-10
+    session.password_score    = to_10(req.password_score, 100)
     session.avg_response_time = req.avg_response_time
+
     db.commit()
-    return {"message": "Password score saved"}
+    return {
+        "message":        "Password score saved",
+        "password_score": session.password_score,
+    }
 
 
 @router.post("/submit/phishing")
@@ -64,11 +78,19 @@ def submit_phishing(req: PhishingSubmitRequest, db: Session = Depends(get_db)):
     ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
-    session.phishing_score  = req.phishing_score
-    session.phishing_caught = req.phishing_caught
-    session.phishing_missed = req.phishing_missed
+
+    # Convert phishing_score from 0-100 to 0-10
+    # phishing_caught max is 15 (15 total phishing emails across 3 phases)
+    # phishing_missed max is 15
+    session.phishing_score  = to_10(req.phishing_score, 100)
+    session.phishing_caught = to_10(req.phishing_caught, 15)
+    session.phishing_missed = to_10(req.phishing_missed, 15)
+
     db.commit()
-    return {"message": "Phishing score saved"}
+    return {
+        "message":        "Phishing score saved",
+        "phishing_score": session.phishing_score,
+    }
 
 
 @router.post("/submit/files")
@@ -78,15 +100,24 @@ def submit_files(req: FileSubmitRequest, db: Session = Depends(get_db)):
     ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
-    session.file_score   = req.file_score
-    session.file_correct = req.file_correct
-    session.file_wrong   = req.file_wrong
-    overall = round(
-        (session.password_score + session.phishing_score + session.file_score) / 3
-    )
-    session.overall_score = overall
+
+    # Convert file_score from 0-100 to 0-10
+    # file_correct max is 15, file_wrong max is 15
+    session.file_score   = to_10(req.file_score, 100)
+    session.file_correct = to_10(req.file_correct, 15)
+    session.file_wrong   = to_10(req.file_wrong, 15)
+
+    # Overall score — average of all 3 module scores (already on 0-10)
+    pw = session.password_score or 0
+    ph = session.phishing_score or 0
+    fi = session.file_score     or 0
+    session.overall_score = round((pw + ph + fi) / 3, 1)
+
     db.commit()
-    return {"message": "File score saved", "overall_score": overall}
+    return {
+        "message":       "File score saved",
+        "overall_score": session.overall_score,
+    }
 
 
 @router.get("/session/{session_id}")

@@ -13,7 +13,6 @@ import EvidenceBoard         from './pages/EvidenceBoard'
 import ReportCard            from './pages/ReportCard'
 import Training              from './pages/Training'
 import PlaytestLogin         from './pages/PlaytestLogin'
-import PersonaSelect         from './pages/PersonaSelect'
 import PlaytestVaultRoom     from './pages/PlaytestVaultRoom'
 import PlaytestInboxTrap     from './pages/PlaytestInboxTrap'
 import PlaytestEvidenceBoard from './pages/PlaytestEvidenceBoard'
@@ -32,7 +31,6 @@ createRoot(document.getElementById('root')).render(
         <Route path="/report"            element={<ReportCard />} />
         <Route path="/training"          element={<Training />} />
         <Route path="/playtest-login"    element={<PlaytestLogin />} />
-        <Route path="/persona-select"    element={<PersonaSelect />} />
         <Route path="/playtest-vault"    element={<PlaytestVaultRoom />} />
         <Route path="/playtest-inbox"    element={<PlaytestInboxTrap />} />
         <Route path="/playtest-evidence" element={<PlaytestEvidenceBoard />} /> {/* ← this was missing */}

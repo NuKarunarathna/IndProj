@@ -422,7 +422,11 @@ export default function PlaytestVaultRoom() {
   // Finish and navigate to evidence board
   const handleFinish = async () => {
     const s = stateRef.current
-    const finalScore = Math.min(100, Math.round((s.score / (15 * 45)) * 100))
+    const totalCorrect = s.judgeCorrect + s.buildCorrect;
+    const finalScore = Math.min(
+    100,
+    Math.round((totalCorrect / 15) * 100)
+    );
     const timeTaken  = (Date.now() - s.startTime) / 1000
     updateScore('password', finalScore)
     updateBehavior({ passwordScore: finalScore, avgResponseTime: timeTaken })

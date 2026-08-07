@@ -1,73 +1,43 @@
-import numpy as np
-from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
-
-PERSONAS = [
-    "Vault Master",
-    "Cautious Novice",
-    "Careless Clicker",
-    "Social Engineering Victim",
-    "Negligent Insider",
-]
+import joblib
+import pandas as pd
+import os
 
 
-TRAINING_DATA = np.array([
-    # Vault Master — high everything
-    [95, 100, 100, 3, 0, 0],
-    [90, 90,  100, 3, 0, 0],
-    [88, 95,   80, 3, 0, 1],
-    [100, 100, 100, 3, 0, 0],
-    [85, 90,   90, 3, 0, 0],
+BASE_DIR = os.path.dirname(__file__)
 
-    # Cautious Novice — medium scores, tries hard
-    [60, 70, 60, 2, 1, 2],
-    [55, 65, 70, 2, 1, 1],
-    [70, 60, 65, 2, 1, 2],
-    [65, 75, 55, 2, 1, 2],
-    [50, 70, 60, 2, 1, 2],
 
-    # Careless Clicker — weak password, misses phishing
-    [10, 10, 60, 0, 3, 1],
-    [20, 20, 50, 1, 2, 2],
-    [0,  10, 55, 0, 3, 1],
-    [15, 15, 60, 0, 3, 2],
-    [20, 10, 40, 0, 3, 1],
-
-    # Social Engineering Victim — good password, bad phishing
-    [90, 10, 80, 0, 3, 0],
-    [85, 20, 90, 1, 2, 0],
-    [88, 15, 85, 0, 3, 1],
-    [80, 10, 75, 0, 3, 0],
-    [95, 20, 80, 1, 2, 0], 
-
-    # Negligent Insider — ok elsewhere but terrible file handling
-    [70, 75, 10, 2, 1, 4],
-    [65, 80,  0, 3, 0, 5],
-    [75, 70, 20, 2, 1, 4],
-    [60, 65,  0, 2, 1, 5],
-    [80, 75, 10, 3, 0, 4],
-])
-
-TRAINING_LABELS = (
-    [0] * 5 +  # Vault Master
-    [1] * 5 +  # Cautious Novice
-    [2] * 5 +  # Careless Clicker
-    [3] * 5 +  # Social Engineering Victim
-    [4] * 5    # Negligent Insider
+# Load trained K-Means model
+model = joblib.load(
+    os.path.join(
+        BASE_DIR,
+        "cipher_city_kmeans.pkl"
+    )
 )
 
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(TRAINING_DATA)
 
-kmeans = KMeans(n_clusters=5, random_state=42, n_init=10)
-kmeans.fit(X_scaled)
+# Load scaler
+scaler = joblib.load(
+    os.path.join(
+        BASE_DIR,
+        "feature_scaler.pkl"
+    )
+)
 
-cluster_to_persona = {}
-for cluster_id in range(5):
-    indices = [i for i, c in enumerate(kmeans.labels_) if c == cluster_id]
-    labels_in_cluster = [TRAINING_LABELS[i] for i in indices]
-    majority = max(set(labels_in_cluster), key=labels_in_cluster.count)
-    cluster_to_persona[cluster_id] = PERSONAS[majority]
+
+# Manual cluster to persona mapping
+CLUSTER_PERSONA = {
+
+    0: "Vault Master",
+
+    1: "Cautious Novice",
+
+    2: "Careless Clicker",
+
+    3: "Negligent Insider",
+
+    4: "Social Engineering Victim"
+
+}
 
 
 def classify_persona(
@@ -77,15 +47,44 @@ def classify_persona(
     phishing_caught: int,
     phishing_missed: int,
     file_wrong: int,
-) -> str:
-    features = np.array([[
-        password_score,
-        phishing_score,
-        file_score,
-        phishing_caught,
-        phishing_missed,
-        file_wrong,
-    ]])
-    scaled = scaler.transform(features)
-    cluster = kmeans.predict(scaled)[0]
-    return cluster_to_persona[cluster]
+):
+
+
+    # Same feature order as Colab training
+    features = pd.DataFrame([{
+
+        "password_score": password_score,
+
+        "phishing_score": phishing_score,
+
+        "file_score": file_score,
+
+        "phishing_caught": phishing_caught,
+
+        "phishing_missed": phishing_missed,
+
+        "file_wrong": file_wrong
+
+    }])
+
+
+    # Scale input
+    scaled_features = scaler.transform(
+        features
+    )
+
+
+    # Predict cluster
+    cluster = model.predict(
+        scaled_features
+    )[0]
+
+
+    # Convert cluster into persona
+    persona = CLUSTER_PERSONA.get(
+        cluster,
+        "Unknown"
+    )
+
+
+    return persona
