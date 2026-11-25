@@ -16,6 +16,8 @@ import PlaytestLogin         from './pages/PlaytestLogin'
 import PlaytestVaultRoom     from './pages/PlaytestVaultRoom'
 import PlaytestInboxTrap     from './pages/PlaytestInboxTrap'
 import PlaytestEvidenceBoard from './pages/PlaytestEvidenceBoard'
+import PostAssessment from './pages/PostAssessment'
+import AdminRoute from './AdminRoute'
 
 
 createRoot(document.getElementById('root')).render(
@@ -24,7 +26,16 @@ createRoot(document.getElementById('root')).render(
       <Routes>
         <Route path="/"                  element={<Home />} />
         <Route path="/dashboard"         element={<Dashboard />} />
-        <Route path="/admin"             element={<AdminDashboard />} />
+        
+<Route
+  path="/admin"
+  element={
+    <AdminRoute>
+      <AdminDashboard />
+    </AdminRoute>
+  }
+/>
+
         <Route path="/vault"             element={<VaultRoom />} />
         <Route path="/inbox"             element={<InboxTrap />} />
         <Route path="/evidence"          element={<EvidenceBoard />} />
@@ -34,6 +45,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/playtest-vault"    element={<PlaytestVaultRoom />} />
         <Route path="/playtest-inbox"    element={<PlaytestInboxTrap />} />
         <Route path="/playtest-evidence" element={<PlaytestEvidenceBoard />} /> {/* ← this was missing */}
+        <Route path="/post-assessment" element={<PostAssessment />} />
        
       </Routes>
     </BrowserRouter>

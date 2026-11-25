@@ -4,35 +4,35 @@ import useGameStore from '../store/gameStore'
 import { classifyPersona } from '../api/gameApi'
 
 const personaInfo = {
-  'Vault Master': {
+  'Security-Conscious Defender': {
     color:  'text-green-400',
     border: 'border-green-600',
     bg:     'bg-green-950',
     desc:   'Excellent security awareness. You create strong passwords, spot phishing attempts, and handle sensitive data responsibly. Keep it up!',
     training: 'Advanced Threat Awareness',
   },
-  'Cautious Novice': {
+  'Credential Security Risk': {
     color:  'text-blue-400',
     border: 'border-blue-600',
     bg:     'bg-blue-950',
     desc:   'You have good instincts but some gaps. With a little more practice you\'ll be a security champion.',
     training: 'Password Security 101 + Phishing Awareness',
   },
-  'Careless Clicker': {
+  'Phishing-Susceptible User': {
     color:  'text-red-400',
     border: 'border-red-600',
     bg:     'bg-red-950',
     desc:   'You\'re at high risk. Weak passwords and missed phishing emails are the top causes of breaches. Training is strongly recommended.',
     training: 'Full Security Bootcamp',
   },
-  'Social Engineering Victim': {
+  'File Security Risk': {
     color:  'text-orange-400',
     border: 'border-orange-600',
     bg:     'bg-orange-950',
     desc:   'Good password habits but vulnerable to social engineering. Attackers often target people exactly like you. Stay alert!',
     training: 'Phishing Awareness',
   },
-  'Negligent Insider': {
+  'Foundational Security Learner': {
     color:  'text-purple-400',
     border: 'border-purple-600',
     bg:     'bg-purple-950',

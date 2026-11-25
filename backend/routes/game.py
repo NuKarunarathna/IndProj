@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from database import get_db
 from models.player import GameSession
+from auth import get_current_user
 import uuid
 
 router = APIRouter(prefix="/api/game", tags=["game"])
@@ -40,11 +41,12 @@ def to_10(value: float, max_value: float) -> float:
 # --- Routes ---
 
 @router.post("/start")
-def start_session(req: StartSessionRequest, db: Session = Depends(get_db)):
+def start_session(req: StartSessionRequest, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     session_id = str(uuid.uuid4())
     session = GameSession(
         session_id=session_id,
-        player_name=req.player_name,
+        player_name=current_user.email,
+        user_id=current_user.id,
     )
     db.add(session)
     db.commit()
@@ -118,6 +120,41 @@ def submit_files(req: FileSubmitRequest, db: Session = Depends(get_db)):
         "message":       "File score saved",
         "overall_score": session.overall_score,
     }
+
+
+@router.get("/my-latest")
+def my_latest(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    # Older sessions were stored under the account email before user_id existed.
+    # Match only the verified account's email; never accept an email from the caller.
+    from sqlalchemy import or_, and_, func
+
+    session = (
+        db.query(GameSession)
+        .filter(
+            or_(
+                GameSession.user_id == current_user.id,
+                and_(
+                    GameSession.user_id.is_(None),
+                    func.lower(GameSession.player_name) == current_user.email.lower(),
+                ),
+            ),
+            GameSession.is_playtest == 0,
+            GameSession.persona.isnot(None),
+        )
+        .order_by(GameSession.created_at.desc(), GameSession.id.desc())
+        .first()
+    )
+    if session is None:
+        return {"session": None}
+    return {"session": {
+        "session_id": session.session_id,
+        "password_score": session.password_score,
+        "phishing_score": session.phishing_score,
+        "file_score": session.file_score,
+        "overall_score": session.overall_score,
+        "persona": session.persona,
+        "training_module": session.training_module,
+    }}
 
 
 @router.get("/session/{session_id}")

@@ -4,6 +4,9 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from database import get_db
 from models.player import GameSession
+from models.user import User
+from auth import require_admin
+
 import uuid
 import csv
 import io
@@ -81,7 +84,10 @@ def playtest_login(req: PlaytestLoginRequest, db: Session = Depends(get_db)):
 
 
 @router.get("/export-dataset")
-def export_dataset(db: Session = Depends(get_db)):
+def export_dataset(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
     """
     Admin endpoint — exports all completed playtest sessions as a CSV file.
     A session is complete when it has all 6 ML features and a self-selected persona.

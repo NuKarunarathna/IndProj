@@ -4,7 +4,7 @@ import useGameStore from '../store/gameStore'
 
 // ── Training data — all 5 personas ───────────────────────────────────────────
 const TRAINING = {
-  'Vault Master': {
+  'Security-Conscious Defender': {
     color: '#2dd4bf', bg: 'rgba(45,212,191,0.08)', border: 'rgba(45,212,191,0.25)', icon: '🛡️',
     intro: 'Your assessment places you at the top tier of cybersecurity awareness. These advanced modules will sharpen your expert-level skills and keep you ahead of emerging threats.',
     modules: [
@@ -111,7 +111,7 @@ const TRAINING = {
     ],
   },
 
-  'Cautious Novice': {
+  'Credential Security Risk': {
     color: '#60a5fa', bg: 'rgba(96,165,250,0.08)', border: 'rgba(96,165,250,0.25)', icon: '📘',
     intro: 'You show good security instincts but your assessment reveals inconsistency across different areas. These modules will build strong reliable habits that become second nature.',
     modules: [
@@ -218,7 +218,7 @@ const TRAINING = {
     ],
   },
 
-  'Careless Clicker': {
+  'Phishing-Susceptible User': {
     color: '#fb923c', bg: 'rgba(251,146,60,0.08)', border: 'rgba(251,146,60,0.25)', icon: '⚠️',
     intro: 'Your assessment shows significant risk from weak passwords and phishing susceptibility. These foundational modules will build the security habits that most directly reduce your risk of causing a breach.',
     modules: [
@@ -325,7 +325,7 @@ const TRAINING = {
     ],
   },
 
-  'Social Engineering Victim': {
+  'File Security Risk': {
     color: '#f87171', bg: 'rgba(248,113,113,0.08)', border: 'rgba(248,113,113,0.25)', icon: '🎣',
     intro: 'You have strong technical security habits but your assessment shows vulnerability to human manipulation tactics. These modules focus on the psychological side of security — the hardest part to defend.',
     modules: [
@@ -432,7 +432,7 @@ const TRAINING = {
     ],
   },
 
-  'Negligent Insider': {
+  'Foundational Security Learner': {
     color: '#c084fc', bg: 'rgba(192,132,252,0.08)', border: 'rgba(192,132,252,0.25)', icon: '⛔',
     intro: 'Your assessment shows good password and phishing awareness but significant risk in how you handle data and files. These modules focus entirely on data responsibility — the area that most directly affects your organisation\'s compliance and legal exposure.',
     modules: [
@@ -554,8 +554,8 @@ export default function Training() {
 
   useEffect(() => { if (!token) navigate('/') }, [])
 
-  const key     = persona || 'Cautious Novice'
-  const td      = TRAINING[key] || TRAINING['Cautious Novice']
+  const key     = persona || 'Credential Security Risk'
+  const td      = TRAINING[key] || TRAINING['Credential Security Risk']
   const modules = td.modules
   const mod     = modules[activeModule]
   const progress = Math.round((completed.length / modules.length) * 100)
@@ -595,9 +595,9 @@ export default function Training() {
         <div style={{ background:BG, border:`0.5px solid ${BD}`, borderRadius:12, padding:16, marginBottom:28, fontSize:12, color:'#94a3b8', lineHeight:1.7 }}>
           Your progress has been recorded. Return to the dashboard and replay the assessment modules to see if your persona has changed after completing this training.
         </div>
-        <button onClick={() => navigate('/dashboard')}
+        <button onClick={() => navigate('/post-assessment')}
           style={{ width:'100%', padding:14, background:C, color:'#030712', border:'none', borderRadius:12, fontWeight:700, cursor:'pointer', fontSize:14, fontFamily:"'Plus Jakarta Sans',sans-serif" }}>
-          Back to Dashboard →
+          Take Final Assessment →
         </button>
       </div>
     </div>

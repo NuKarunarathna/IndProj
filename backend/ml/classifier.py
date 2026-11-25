@@ -1,90 +1,73 @@
+
 import joblib
 import pandas as pd
 import os
 
-
 BASE_DIR = os.path.dirname(__file__)
 
-
-# Load trained K-Means model
-model = joblib.load(
+# Load the new RiskLens model package
+model_package = joblib.load(
     os.path.join(
         BASE_DIR,
-        "cipher_city_kmeans.pkl"
+        "risklens_kmeans_model.pkl"
     )
 )
 
-
-# Load scaler
-scaler = joblib.load(
-    os.path.join(
-        BASE_DIR,
-        "feature_scaler.pkl"
-    )
-)
-
-
-# Manual cluster to persona mapping
-CLUSTER_PERSONA = {
-
-    0: "Vault Master",
-
-    1: "Cautious Novice",
-
-    2: "Careless Clicker",
-
-    3: "Negligent Insider",
-
-    4: "Social Engineering Victim"
-
-}
+# Extract trained components
+model = model_package["model"]
+scaler = model_package["scaler"]
+FEATURES = model_package["features"]
+CLUSTER_PERSONA = model_package["persona_mapping"]
 
 
 def classify_persona(
     password_score: float,
     phishing_score: float,
     file_score: float,
-    phishing_caught: int,
-    phishing_missed: int,
-    file_wrong: int,
+    phishing_caught: int = 0,
+    phishing_missed: int = 0,
+    file_wrong: int = 0,
 ):
+    """
+    Classify a player using the trained
+    RiskLens K-Means model.
 
+    The three behaviour counters are retained
+    for compatibility with existing backend calls.
+    """
 
-    # Same feature order as Colab training
+    # Validate game scores
+    scores = [
+        password_score,
+        phishing_score,
+        file_score
+    ]
+
+    if any(
+        pd.isna(score) or not 0 <= score <= 10
+        for score in scores
+    ):
+        raise ValueError(
+            "Game scores must be between 0 and 10."
+        )
+
+    # Prepare features in training order
     features = pd.DataFrame([{
-
         "password_score": password_score,
-
         "phishing_score": phishing_score,
+        "file_score": file_score
+    }])[FEATURES]
 
-        "file_score": file_score,
+    # Apply the fitted training scaler
+    scaled_features = scaler.transform(features)
 
-        "phishing_caught": phishing_caught,
+    # Predict the cluster
+    cluster = int(model.predict(scaled_features)[0])
 
-        "phishing_missed": phishing_missed,
-
-        "file_wrong": file_wrong
-
-    }])
-
-
-    # Scale input
-    scaled_features = scaler.transform(
-        features
-    )
-
-
-    # Predict cluster
-    cluster = model.predict(
-        scaled_features
-    )[0]
-
-
-    # Convert cluster into persona
+    # Map cluster to the correct persona
     persona = CLUSTER_PERSONA.get(
         cluster,
         "Unknown"
     )
-
 
     return persona

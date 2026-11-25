@@ -27,6 +27,7 @@ export const submitPhishing = (sessionId, phishingScore, caught, missed) =>
   api.post('/api/game/submit/phishing', { session_id: sessionId, phishing_score: phishingScore, phishing_caught: caught, phishing_missed: missed })
 export const submitFiles    = (sessionId, fileScore, correct, wrong) =>
   api.post('/api/game/submit/files', { session_id: sessionId, file_score: fileScore, file_correct: correct, file_wrong: wrong })
+export const getMyLatest = () => api.get('/api/game/my-latest')
 export const getSession     = (sessionId) =>
   api.get(`/api/game/session/${sessionId}`)
 
@@ -52,3 +53,20 @@ export const exportDataset  = () =>
 
 export const playtestStatus = () =>
   api.get('/api/playtest/status')
+
+// Post-training assessment
+export const getPostQuestions = () =>
+  api.get('/api/assessment/questions')
+
+export const submitPostAssessment = (sessionId, answers) =>
+  api.post('/api/assessment/submit', {
+    session_id: sessionId,
+    answers
+  })
+
+export const getPostResult = (sessionId) =>
+  api.get(`/api/assessment/result/${sessionId}`)
+
+// Admin evaluation
+export const getTrainingEvaluation = () =>
+  api.get('/api/admin/training-evaluation')

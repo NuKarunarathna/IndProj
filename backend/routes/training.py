@@ -7,7 +7,7 @@ from auth import get_current_user
 router = APIRouter(prefix="/api/training", tags=["training"])
 
 TRAINING_MODULES = {
-    "Vault Master": [
+    "Security-Conscious Defender": [
         {
             "id": "vm1",
             "title": "Advanced Threat Hunting",
@@ -33,7 +33,7 @@ TRAINING_MODULES = {
             ]
         },
     ],
-    "Cautious Novice": [
+    "Credential Security Risk": [
         {
             "id": "cn1",
             "title": "Password Manager Basics",
@@ -59,7 +59,7 @@ TRAINING_MODULES = {
             ]
         },
     ],
-    "Careless Clicker": [
+    "Phishing-Susceptible User": [
         {
             "id": "cc1",
             "title": "Why Passwords Matter",
@@ -97,7 +97,7 @@ TRAINING_MODULES = {
             ]
         },
     ],
-    "Social Engineering Victim": [
+    "File Security Risk": [
         {
             "id": "sev1",
             "title": "Recognising Pretexting",
@@ -123,7 +123,7 @@ TRAINING_MODULES = {
             ]
         },
     ],
-    "Negligent Insider": [
+    "Foundational Security Learner": [
         {
             "id": "ni1",
             "title": "Data Classification Basics",

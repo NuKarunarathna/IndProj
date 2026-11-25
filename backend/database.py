@@ -29,3 +29,11 @@ def run_migrations():
             conn.commit()
         except:
             pass
+        # Link new authenticated game sessions to a stable user account.
+        try:
+            conn.execute(text("ALTER TABLE game_sessions ADD COLUMN user_id INTEGER"))
+            conn.commit()
+        except Exception:
+            pass
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_game_sessions_user_id ON game_sessions (user_id)"))
+        conn.commit()

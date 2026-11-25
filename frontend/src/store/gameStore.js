@@ -29,12 +29,27 @@ const useGameStore = create(
 
       persona: null,
 
-      setAuth: (token, role, name) =>
-        set({
-          token,
-          role,
-          playerName: name
-        }),
+setAuth: (token, role, name) =>
+  set({
+    token,
+    role,
+    playerName: name,
+    sessionId: null,
+    persona: null,
+    scores: {
+      password: null,
+      phishing: null,
+      fileHandling: null
+    },
+    behavioralData: {
+      passwordScore: 0,
+      phishingCaught: 0,
+      phishingMissed: 0,
+      fileCorrect: 0,
+      fileWrong: 0,
+      avgResponseTime: 0
+    }
+  }),
         startPlaytest: () =>
           set({
             isPlaytest: true,

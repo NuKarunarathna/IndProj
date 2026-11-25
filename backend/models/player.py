@@ -16,6 +16,7 @@ class GameSession(Base):
     id                  = Column(Integer, primary_key=True, index=True)
     session_id          = Column(String, index=True, nullable=False)
     player_name         = Column(String, nullable=False)
+    user_id             = Column(Integer, nullable=True, index=True)
 
     # Module scores
     password_score      = Column(Float, default=0)
@@ -41,3 +42,18 @@ class GameSession(Base):
     
 
     created_at          = Column(DateTime(timezone=True), server_default=func.now())
+
+class PostTrainingAssessment(Base):
+    __tablename__ = "post_training_assessments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(String, unique=True, nullable=False, index=True)
+    answers = Column(JSON, nullable=False)
+    password_score = Column(Float, nullable=False)
+    phishing_score = Column(Float, nullable=False)
+    file_score = Column(Float, nullable=False)
+    overall_score = Column(Float, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
